@@ -2,6 +2,54 @@ const media = (id, video = true) => ({ poster: `media/${id}.jpg`, ...(video && {
 
 export const projects = [
   {
+    id: 'divvzen',
+    title: 'Divvzen: Itemised Bill Splitting with Receipt OCR',
+    status: 'progress',
+    statusLabel: 'In Progress · Live',
+    categories: ['Web', 'Security'],
+    tech: ['React 19', 'TypeScript', 'Cloudflare Workers', 'Hono', 'D1', 'Durable Objects', 'Gemini Vision OCR', 'Web Crypto (ECDH, PBKDF2)', 'Vitest'],
+    summary: [
+      'Splitwise alternative built around per-product, per-person splitting: scan a receipt and assign each line item, tax and tip to the people who had it.',
+      'Group chat is end-to-end encrypted, and money only moves as payment cards that the receiver confirms; housemate groups get recurring bills by cron.',
+      'Explore tab tracks product price history, barcode lookups with nutrition data, shared anonymous store prices and a savings coach.',
+    ],
+    metrics: 'One Cloudflare Worker · 27/27 live smoke checks · E2E-encrypted chat',
+    resumeBullet:
+      'Built and deployed a bill-splitting app on Cloudflare Workers with receipt OCR, itemised splits and end-to-end encrypted group chat.',
+    learned: [
+      'Deciding what can be end-to-end encrypted and what the server must see to compute balances, and documenting that trade-off for users.',
+      'Making receipt OCR robust to weighed items, inclusive tax and promotions instead of trusting the model’s totals.',
+      'Keeping a Worker within CPU and request limits by cutting per-request work.',
+    ],
+    media: media('divvzen', false),
+    liveUrl: 'https://divvzen.sidcode3535.workers.dev',
+    links: [{ label: 'Live App', url: 'https://divvzen.sidcode3535.workers.dev' }],
+  },
+  {
+    id: 'glasses-clipon',
+    title: 'AI-Engineered Magnetic 3D-Cinema Clip-On',
+    status: 'progress',
+    statusLabel: 'In Progress · v2 redesign',
+    categories: ['Hardware', 'Research'],
+    tech: ['Blender', 'Python (bpy)', '3D Printing (PLA)', 'Geometry Analysis', 'LaTeX', 'Multi-Model AI Workflow'],
+    summary: [
+      'A 3.3 g clip-on that snaps polarised 3D-cinema film onto my prescription glasses with six hidden magnets, designed without CAD by directing AI agents in Blender.',
+      'Every version had to pass seven analysis gates (fit, magnet coverage, lens clearance, film flatness) before a print file existed.',
+      'The first print showed where the model was wrong (front curve, lower hold, film lips); a v2 redesign works from measurements of the real frame.',
+    ],
+    metrics: '21 versions · 108 prompts · 0.002 mm modelled gap · 23-page report',
+    resumeBullet:
+      'Designed a 3D-printed magnetic clip-on in Blender by directing AI agents, with analysis gates and a 23-page engineering report.',
+    learned: [
+      'Questioning confident AI answers: over half of my prompts checked or challenged work rather than asking for more.',
+      'Labelling every claim as measured, modelled or open, so a print failure points to the exact assumption that broke.',
+      'Testing physical assumptions (magnet pull, true scale) on the real object before trusting a datasheet.',
+    ],
+    media: media('glasses-clipon', false),
+    repo: 'https://github.com/Siddhu-123/ai-designed-3d-glasses-clipon',
+    links: [{ label: 'GitHub', url: 'https://github.com/Siddhu-123/ai-designed-3d-glasses-clipon' }],
+  },
+  {
     id: 'detpass',
     title: 'Secret Password Generator: Chrome Extension & iOS App',
     status: 'completed',
@@ -111,6 +159,7 @@ export const projects = [
       'Native macOS app that turns the MacBook notch into an expandable control panel, inspired by Boring Notch.',
       'Now-playing controls with an 8-band audio visualiser, calendar, file shelf, clipboard history, timer and camera mirror.',
       'Built-in capture tools: screenshots, scrolling capture, annotation, text recognition and screen recording.',
+      'Redesigned from hand-drawn sketches: downloads with per-format choices, a mini Finder, agent progress as floating islands, and a notch that follows the pointer across displays.',
     ],
     metrics: 'Native SwiftUI · macOS 15+',
     resumeBullet: 'Building a native macOS notch utility in SwiftUI with media, calendar, clipboard and screen-capture tools.',
@@ -206,19 +255,21 @@ export const projects = [
     status: 'progress',
     statusLabel: 'In progress · Live',
     categories: ['Web', 'Audio'],
-    tech: ['React', 'TypeScript', 'Vite', 'Web Audio API', 'IndexedDB (Dexie)', 'Google Drive API', 'PWA', 'Python (yt-dlp worker)'],
+    tech: ['React', 'TypeScript', 'Vite', 'Web Audio API', 'IndexedDB (Dexie)', 'Google Drive API', 'PWA', 'EmbeddingGemma', 'FastAPI', 'Python (yt-dlp worker)'],
     summary: [
       'Spotify-style personal music library that runs as a static PWA on GitHub Pages, with Google Drive as storage and no hosted backend.',
       'Interactive vinyl turntable with tonearm, scrubbing and scratching, plus crossfade, sleep timer, queue reordering and Media Session controls.',
-      'A local Mac worker fetches missing songs and uploads them to Drive; ambiguous matches are sent to a review panel.',
+      'Recommendations from audio-clip embeddings: “More like this”, mood and decade mixes, 3-hour flow mixes ordered by transition cost, and a self-refilling infinite radio.',
+      'Listening behaviour (skips, replays, likes) feeds a decayed affinity model that steers what plays next.',
     ],
-    metrics: 'Static PWA · Drive-backed · no paid hosting',
+    metrics: 'Static PWA · Drive-backed · on-device embedding recommendations',
     resumeBullet:
       'Built a serverless music-library PWA with a physics-driven turntable UI, chunked Drive streaming and a local download worker.',
     learned: [
       'Streaming large files in chunks instead of loading them whole, to keep memory low.',
       'Keeping a Drive-backed app within API limits with a single compact index.',
       'Separating web and desktop OAuth clients and never persisting tokens in the browser.',
+      'Ordering long mixes as a path problem (greedy plus 2-opt) and moving heavy work into a Web Worker to keep the UI smooth.',
     ],
     media: media('sisic-music'),
     liveUrl: 'https://siddhu-123.github.io/sisic-music/',
@@ -454,9 +505,10 @@ export const projects = [
     summary: [
       'University of Adelaide capstone with SA Water (team of five) on which sensors to use, how many, and where, to detect blockages and overflows.',
       'My role: technical sensor literature review, evidence synthesis and quality assurance.',
-      'Built a searchable research library of peer-reviewed and industry sources; compared information-theoretic, evolutionary and MILP placement methods.',
+      'Built a searchable research library of peer-reviewed and industry sources with a world map of where the research comes from.',
+      'Client demo of the Walkerville pilot: homes grouped into regions, sensors added one at a time, and the plan tested against weather it never saw.',
     ],
-    metrics: '55 peer-reviewed papers · 83 industry reports · 5-person team',
+    metrics: '169 research records · 5 sensors cover 94% of wet cases on average · 5-person team',
     resumeBullet:
       'Contributed sensor literature review and evidence synthesis to an SA Water capstone on sewer-network sensor placement.',
     learned: [
@@ -465,8 +517,9 @@ export const projects = [
       'Coordinating research across a five-person team with shared tooling.',
     ],
     media: media('sa-water'),
-    liveUrl: 'https://siddhu-123.github.io/waste_water_network_sensor-papers/',
+    liveUrl: 'https://siddhu-123.github.io/walkerville-sensor-plan/demo.html',
     links: [
+      { label: 'Client Demo', url: 'https://siddhu-123.github.io/walkerville-sensor-plan/demo.html' },
       { label: 'Research Library', url: 'https://siddhu-123.github.io/waste_water_network_sensor-papers/' },
     ],
   },

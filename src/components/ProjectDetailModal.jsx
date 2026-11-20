@@ -46,6 +46,14 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
       playsInline
       className="block aspect-video w-full object-cover object-top"
     />
+  ) : project.media?.poster ? (
+    <img
+      key={project.id}
+      src={asset(project.media.poster)}
+      alt={`Preview of ${project.title}`}
+      loading="lazy"
+      className="block aspect-video w-full object-cover object-top"
+    />
   ) : null
   const preview = video && (
     <figure className="space-y-2">
