@@ -2,13 +2,13 @@
 
 [**Live site**](https://siddhu-123.github.io/portfolio/)
 
-Vite + React + Tailwind portfolio built from `../Master_Project_and_Skills_Inventory/` (23 projects, 15 skill domains, 6 focus profiles; see the [dossier](https://siddhu-123.github.io/project-inventory/)). Styled after the Pixo design language (hard shadows, stroked wordmark, day/night theme, star cursor).
+Vite + React + Tailwind portfolio built from `../Master_Project_and_Skills_Inventory/` (25 projects, 15 skill domains, 6 focus profiles; see the [dossier](https://siddhu-123.github.io/project-inventory/)). Styled after the Pixo design language (hard shadows, stroked wordmark, day/night theme).
 
 ## Run locally
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open http://localhost:5173/portfolio/ (Vite `base` is `/portfolio/` for GitHub Pages).
@@ -16,8 +16,8 @@ Open http://localhost:5173/portfolio/ (Vite `base` is `/portfolio/` for GitHub P
 ## Build
 
 ```bash
-npm run build
-npm run preview
+pnpm build
+pnpm preview
 ```
 
 ## Deploy to GitHub Pages
@@ -28,7 +28,7 @@ Pushing to `main` runs `.github/workflows/pages.yml`, which builds with Vite and
 
 ## Content notes
 
-- `src/data/projects.js` — 23 projects with category, status, metrics, resume bullets and public links; categories and counts are derived from this file.
+- `src/data/projects.js` — 25 projects with category, status, metrics, resume bullets and public links; categories and counts are derived from this file.
 - `src/data/dossier.js` — coursework, 15 skill domains, experience, 6 focus profiles.
 - Private `file://` evidence paths from the LaTeX dossier are intentionally omitted; public URLs kept (WhatsApp live, GitHub, Chrome Store, Behance).
 - Status labels keep claims accurate: patent-style draft (not granted), SA Water research-only, SMARTGUARD concept, no clinical deployment claims.

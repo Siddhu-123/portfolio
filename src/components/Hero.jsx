@@ -2,9 +2,7 @@ import { ArrowDown, ExternalLink, FolderGit2 } from 'lucide-react'
 import { projects } from '../data/projects'
 
 const count = (status) => projects.filter((p) => p.status === status).length
-const liveCount = projects.filter((p) =>
-  p.links.some((l) => /live|store/i.test(l.label)),
-).length
+const liveCount = projects.filter((p) => p.liveUrl).length
 
 const stats = [
   { value: projects.length, label: 'projects' },

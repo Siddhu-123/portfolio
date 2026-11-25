@@ -253,7 +253,7 @@ export const projects = [
     id: 'sisic-music',
     title: 'Sisic Music: Personal Streaming Library in the Browser',
     status: 'progress',
-    statusLabel: 'In progress · Live',
+    statusLabel: 'In Progress · Live',
     categories: ['Web', 'Audio'],
     tech: ['React', 'TypeScript', 'Vite', 'Web Audio API', 'IndexedDB (Dexie)', 'Google Drive API', 'PWA', 'EmbeddingGemma', 'FastAPI', 'Python (yt-dlp worker)'],
     summary: [
@@ -579,13 +579,6 @@ export const projects = [
     links: [],
   },
 ]
-
-export const statusLabels = {
-  completed: 'Completed',
-  progress: 'In progress',
-  prototype: 'Prototype',
-  concept: 'Concept',
-}
 
 export const allCategories = [
   'All',

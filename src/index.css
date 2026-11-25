@@ -397,10 +397,24 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .slide-in {
     animation: none;
   }
-  body {
-    transition: none;
+  body,
+  .px-card,
+  .px-btn,
+  .px-pill,
+  .px-chip,
+  .px-nav,
+  .px-input,
+  .wordmark,
+  .themeicon,
+  .themeicon1,
+  .themeicon *,
+  .themeicon1 * {
+    transition: none !important;
   }
 }

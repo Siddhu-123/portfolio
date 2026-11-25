@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import ProjectsSection from './components/ProjectsSection'
@@ -7,18 +7,28 @@ import SkillsSection from './components/SkillsSection'
 import ExperienceSection from './components/ExperienceSection'
 import PositioningSection from './components/PositioningSection'
 import Footer from './components/Footer'
-import usePersistentState from './hooks/usePersistentState'
 
-const prefersDark = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+// Same key and rule as the inline script in index.html, so the first paint and React agree.
+const THEME_KEY = 'theme'
+
+const initialDark = () => {
+  try {
+    localStorage.removeItem('theme-dark') // legacy duplicate key
+    const stored = localStorage.getItem(THEME_KEY)
+    if (stored === 'dark' || stored === 'light') return stored === 'dark'
+  } catch {
+    /* storage unavailable */
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+}
 
 function App() {
-  const [dark, setDark] = usePersistentState('theme-dark', prefersDark)
+  const [dark, setDark] = useState(initialDark)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark-theme', dark)
     try {
-      localStorage.setItem('theme', dark ? 'dark' : 'light')
+      localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
     } catch {
       /* storage unavailable */
     }

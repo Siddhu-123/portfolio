@@ -2,13 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, Search, X } from 'lucide-react'
 import { allCategories, projects } from '../data/projects'
 import ProjectDetailModal from './ProjectDetailModal'
+import StatusPill from './StatusPill'
 
 const isTypingTarget = (el) =>
   el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
-
-export function StatusPill({ project }) {
-  return <span className={`px-pill status-${project.status}`}>{project.statusLabel}</span>
-}
 
 function ProjectCard({ project, onOpen }) {
   return (
@@ -48,10 +45,16 @@ export default function ProjectsSection() {
   const [category, setCategory] = useState('All')
   const [openId, setOpenId] = useState(null)
   const searchRef = useRef(null)
+  const modalOpen = useRef(false)
+
+  useEffect(() => {
+    modalOpen.current = openId !== null
+  }, [openId])
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return
+      // Ignore while the project dialog is open: the search box is behind it.
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || modalOpen.current || isTypingTarget(e.target)) return
       e.preventDefault()
       searchRef.current?.focus()
     }
@@ -74,12 +77,15 @@ export default function ProjectsSection() {
     })
   }, [query, category])
 
-  const openIndex = filtered.findIndex((p) => p.id === openId)
-  const openProject = openIndex >= 0 ? filtered[openIndex] : projects.find((p) => p.id === openId)
+  // Prev/next walk the visible list; a project opened from "Related" that the
+  // current filter hides falls back to walking the full list.
+  const navList = filtered.some((p) => p.id === openId) ? filtered : projects
+  const openIndex = navList.findIndex((p) => p.id === openId)
+  const openProject = openIndex >= 0 ? navList[openIndex] : null
 
   const step = (dir) => {
-    if (openIndex < 0 || filtered.length === 0) return
-    setOpenId(filtered[(openIndex + dir + filtered.length) % filtered.length].id)
+    if (openIndex < 0) return
+    setOpenId(navList[(openIndex + dir + navList.length) % navList.length].id)
   }
 
   return (
@@ -91,7 +97,7 @@ export default function ProjectsSection() {
               Projects
             </h2>
             <p className="mt-3 text-ink-soft">
-              {projects.length} projects · status labels show what is finished, live, prototyped or still in progress.
+              {projects.length} projects · status labels show what is finished, live, in progress, prototyped or still a concept.
             </p>
           </div>
           <label className="px-input flex w-full items-center gap-2 px-4 py-2 sm:w-72">
@@ -128,7 +134,9 @@ export default function ProjectsSection() {
 
         {filtered.length === 0 ? (
           <div className="px-card mt-8 p-8 text-center">
-            <p className="font-bold text-ink">No projects match “{query}”.</p>
+            <p className="font-bold text-ink">
+              No projects match “{query.trim()}”{category !== 'All' && ` in ${category}`}.
+            </p>
             <button
               type="button"
               className="px-btn mt-4"

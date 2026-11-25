@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react'
 import { projects } from '../data/projects'
+import StatusPill from './StatusPill'
 
 const asset = (p) => `${import.meta.env.BASE_URL}${p}`
+const FOCUSABLE = 'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function ProjectDetailModal({ project, onSelect, onClose, onPrev, onNext }) {
   const handlers = useRef({ onClose, onPrev, onNext })
   const closeRef = useRef(null)
+  const dialogRef = useRef(null)
+  const bodyRef = useRef(null)
+  const pressStartedOnBackdrop = useRef(false)
 
   useEffect(() => {
     handlers.current = { onClose, onPrev, onNext }
@@ -17,6 +23,21 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
       if (e.key === 'Escape') handlers.current.onClose()
       if (e.key === 'ArrowLeft') handlers.current.onPrev()
       if (e.key === 'ArrowRight') handlers.current.onNext()
+      if (e.key === 'Tab') {
+        // Keep focus inside the dialog.
+        const nodes = [...(dialogRef.current?.querySelectorAll(FOCUSABLE) ?? [])]
+        if (nodes.length === 0) return
+        const first = nodes[0]
+        const last = nodes[nodes.length - 1]
+        const inside = dialogRef.current.contains(document.activeElement)
+        if (e.shiftKey && (document.activeElement === first || !inside)) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     const previousOverflow = document.body.style.overflow
     const previousFocus = document.activeElement
@@ -30,17 +51,24 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
     }
   }, [])
 
+  // Start each project at the top when switching with prev/next or "Related".
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 })
+  }, [project.id])
+
   const related = projects
     .filter((p) => p.id !== project.id && p.categories.some((c) => project.categories.includes(c)))
     .slice(0, 3)
 
   const href = project.liveUrl || project.repo
-  const video = project.media?.video ? (
+  const hasVideo = Boolean(project.media?.video)
+  const visual = hasVideo ? (
     <video
       key={project.id}
       src={asset(project.media.video)}
       poster={asset(project.media.poster)}
-      autoPlay
+      aria-label={`Walkthrough of ${project.title}`}
+      autoPlay={!reducedMotion()}
       muted
       loop
       playsInline
@@ -55,7 +83,7 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
       className="block aspect-video w-full object-cover object-top"
     />
   ) : null
-  const preview = video && (
+  const preview = visual && (
     <figure className="space-y-2">
       {href ? (
         <a
@@ -65,13 +93,13 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
           aria-label={`Open ${project.title}`}
           className="block overflow-hidden rounded-xl border border-line bg-surface-3 transition hover:opacity-90"
         >
-          {video}
+          {visual}
         </a>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface-3">{video}</div>
+        <div className="overflow-hidden rounded-xl border border-line bg-surface-3">{visual}</div>
       )}
       <figcaption className="flex items-center justify-between gap-2 text-[11px] font-bold text-muted">
-        <span>10 s walkthrough</span>
+        <span>{hasVideo ? '10 s walkthrough' : 'Screenshot'}</span>
         {href && (
           <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent">
             {project.liveUrl ? 'Open live app' : 'View on GitHub'} <ExternalLink size={11} />
@@ -84,18 +112,25 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-6"
-      onClick={onClose}
+      onPointerDown={(e) => {
+        pressStartedOnBackdrop.current = e.target === e.currentTarget
+      }}
+      onClick={(e) => {
+        // Close only on a click that both starts and ends on the backdrop,
+        // so dragging a text selection out of the dialog does not close it.
+        if (e.target === e.currentTarget && pressStartedOnBackdrop.current) onClose()
+      }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-title"
         className="px-card slide-in flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden !shadow-[var(--shadow-accent)]"
         style={{ animationDuration: '0.4s' }}
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
-          <span className={`px-pill status-${project.status}`}>{project.statusLabel}</span>
+          <StatusPill project={project} />
           <div className="flex gap-2">
             <button type="button" onClick={onPrev} aria-label="Previous project" className="px-btn !p-1.5">
               <ChevronLeft size={16} />
@@ -109,7 +144,7 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
           </div>
         </div>
 
-        <div className="space-y-5 overflow-y-auto p-5 sm:p-6">
+        <div ref={bodyRef} className="space-y-5 overflow-y-auto p-5 sm:p-6">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-muted">{project.categories.join(' · ')}</p>
             <h2 id="project-title" className="mt-1 font-display text-3xl leading-tight text-ink sm:text-4xl">

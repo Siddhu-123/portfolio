@@ -29,3 +29,5 @@ _quarantine/
 bugs.md
 *.jpeg
 .env*
+# macOS custom folder icon
+Icon?
