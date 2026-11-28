@@ -1,19 +1,40 @@
-# B S Siddhartha — Portfolio
+<a id="readme-top"></a>
 
-> A Vite + React portfolio site presenting applied AI, computer vision, macOS and full-stack work, built for recruiters and collaborators.
+<div align="center">
 
-![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-22272E?logo=githubpages&logoColor=white) ![MIT](https://img.shields.io/badge/license-MIT-brightgreen) ![Status](https://img.shields.io/badge/status-active-brightgreen)
+<h1>B S Siddhartha — Portfolio</h1>
 
-[Live site](https://siddhu-123.github.io/portfolio/)
+<p><b>A Vite + React portfolio site presenting applied AI, computer vision, macOS and full-stack work.</b><br/>
+Built for recruiters and collaborators: 25 projects, coursework, 15 skill domains and 6 role profiles in one searchable page.</p>
 
-## At a glance
+<p>
+  <a href="https://siddhu-123.github.io/portfolio/"><b>Live site</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
 
-| | |
-|---|---|
-| **What** | Single-page portfolio with 25 projects, coursework, 15 skill domains and 6 role profiles |
-| **Stack** | React 19, Vite 8, Tailwind CSS 4, lucide-react icons |
-| **Status** | Active — published on GitHub Pages |
-| **Run it** | `pnpm install && pnpm dev`, then open http://localhost:5173/portfolio/ |
+<p>
+  <img src="https://img.shields.io/badge/React-20232A?logo=react&amp;logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&amp;logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&amp;logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/GitHub_Pages-22272E?logo=githubpages&amp;logoColor=white" alt="GitHub Pages" />
+  <img src="https://img.shields.io/badge/status-active-brightgreen" alt="Status: active" />
+  <img src="https://img.shields.io/badge/license-MIT-brightgreen" alt="License: MIT" />
+</p>
+
+</div>
+
+<p align="center"><img src="docs/screenshots/portfolio.png" alt="Portfolio site landing page" width="900" /></p>
+
+## Highlights
+
+- **Data-driven single page.** Project cards and hero statistics are derived from `src/data/projects.js`; category counts are computed at render time rather than hard-coded.
+- **Keyboard-friendly browsing.** Search spans titles, tech, summaries and statuses, `/` focuses the search box, and the detail dialog supports arrow keys, Escape and a focus trap.
+- **Local walkthroughs.** Detail dialogs include related projects and local video walkthroughs served from `public/media/`.
+- **First-paint-safe theming.** The day/night theme is persisted in `localStorage` and bootstrapped by an inline script to avoid a flash on first paint.
+- **Deployment reviewed.** Findings and fixes for the Pages workflow are recorded in `SECURITY-AUDIT.md`.
 
 ## Features
 
@@ -24,6 +45,22 @@
 - Hero statistics computed from the data: total projects, completed, in progress/prototype and live/published.
 - Day/night theme persisted in `localStorage`, with an inline script to avoid a flash on first paint.
 - Pixo-inspired styling: hard shadows, stroked wordmark and responsive cards.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["projects.js and dossier.js"] --> B["App.jsx and theme state"]
+  B --> C["Hero statistics"]
+  B --> D["Project cards and category filters"]
+  D --> E["Search and detail dialog"]
+  E --> F["Local video walkthroughs"]
+  B --> G["Coursework, skills and experience sections"]
+  H["localStorage theme key"] --> B
+  I["GitHub Pages workflow"] --> J["Published dist directory"]
+```
+
+`App.jsx` owns theme state and lays out the page sections. `ProjectsSection` renders cards from `src/data/projects.js`, derives category counts and drives the searchable detail dialog. `src/data/dossier.js` supplies coursework, the 15 skill domains, experience and the 6 focus profiles. The theme key is read before first paint by an inline script in `index.html`. Pushing to `main` builds with Vite and publishes `dist/` through GitHub Pages.
 
 ## Progress
 
@@ -47,7 +84,8 @@ Prerequisites: Node.js 24 (as used by the Pages workflow) and pnpm 11 (`packageM
 4. Build for production: `pnpm build` (output goes to `dist/`).
 5. Preview the build locally: `pnpm preview`.
 
-## Project structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 portfolio/
@@ -63,6 +101,8 @@ portfolio/
 └── .github/workflows/    # GitHub Pages build and deploy job
 ```
 
+</details>
+
 ## Configuration
 
 - `base: '/portfolio/'` in `vite.config.js` makes assets resolve under `https://<user>.github.io/portfolio/`. If the repository is renamed, update this value and `homepage` in `package.json`.
@@ -75,11 +115,15 @@ portfolio/
 
 ## Tech stack
 
-- React 19 and React DOM 19 with Vite 8 and `@vitejs/plugin-react`.
-- Tailwind CSS 4 with PostCSS and a custom colour/font theme.
-- lucide-react for icons; Google Fonts (Nunito, ZCOOL QingKe HuangYou, JetBrains Mono).
-- Plain JavaScript (ES modules); pnpm for package management.
+| Layer | Technology |
+|---|---|
+| UI | React 19 and React DOM 19 with Vite 8 and `@vitejs/plugin-react` |
+| Styling | Tailwind CSS 4 with PostCSS and a custom colour/font theme |
+| Icons and fonts | lucide-react; Google Fonts (Nunito, ZCOOL QingKe HuangYou, JetBrains Mono) |
+| Language and tooling | Plain JavaScript (ES modules); pnpm for package management |
 
 ## License
 
 MIT. Site code is covered by [LICENSE](LICENSE); project descriptions and media describe the author's own work.
+
+<p align="right"><a href="#readme-top">Back to top ↑</a></p>
