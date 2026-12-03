@@ -5,7 +5,7 @@
 <h1>B S Siddhartha — Portfolio</h1>
 
 <p><b>A Vite + React portfolio site presenting applied AI, computer vision, macOS and full-stack work.</b><br/>
-Built for recruiters and collaborators: 25 projects, coursework, 15 skill domains and 6 role profiles in one searchable page.</p>
+Built for recruiters and collaborators: 23 projects, coursework, 15 skill domains and 6 role profiles in one searchable page.</p>
 
 <p>
   <a href="https://siddhu-123.github.io/portfolio/"><b>Live site</b></a> ·
@@ -107,10 +107,10 @@ portfolio/
 
 - `base: '/portfolio/'` in `vite.config.js` makes assets resolve under `https://<user>.github.io/portfolio/`. If the repository is renamed, update this value and `homepage` in `package.json`.
 - Pushing to `main` builds with Vite and publishes `dist/` through GitHub Pages. Pages must be set to Source: GitHub Actions.
-- `src/data/projects.js` holds the 25 projects with categories, status, metrics, resume bullets and public links; category lists and counts are derived from it.
+- `src/data/projects.js` holds the 23 projects with categories, status, metrics, resume bullets and public links; category lists and counts are derived from it.
 - `src/data/dossier.js` holds coursework, the 15 skill domains, experience and the 6 focus profiles.
 - Private `file://` evidence paths from the LaTeX dossier are deliberately omitted; only public URLs are kept (live app, GitHub, Chrome Store, Behance).
-- Status labels are written to keep claims accurate: patent-style draft (not granted), SA Water research-only, SMARTGUARD concept and no clinical deployment claims.
+- Status labels are written to keep claims accurate: patent-style draft (not granted), SA Water research-only and no clinical deployment claims.
 - `_quarantine/` holds pre-rebuild strays (`.pth` files, training JSON, WhatsApp jpeg, old `wiggle`/`lethimcook` experiments) and is git-ignored.
 
 ## Tech stack

@@ -544,40 +544,6 @@ export const projects = [
     ],
     links: [],
   },
-  {
-    id: 'smartguard',
-    title: 'SmartGuard: Unattended-Baggage Detection Concept',
-    status: 'concept',
-    statusLabel: 'Concept',
-    categories: ['Vision', 'Security'],
-    tech: ['Object Detection (YOLO, Faster R-CNN)', 'Background Subtraction', 'Centroid Tracking'],
-    summary: [
-      'Team concept for detecting abandoned luggage in airports and transport terminals.',
-      'Background differencing isolates new objects; detection and centroid tracking measure how long they stay unattended.',
-      'Tiered dwell-time alerts escalate to operators; delivered as an architecture specification.',
-    ],
-    metrics: 'Architecture spec · requirements · literature review',
-    resumeBullet:
-      'Co-designed a surveillance concept for unattended-object detection using frame differencing, tracking and timed alerts.',
-    links: [],
-  },
-  {
-    id: 'simplprocure',
-    title: 'SimplProcure: B2B Supply-Chain Startup',
-    status: 'concept',
-    statusLabel: 'Concept',
-    categories: ['Research'],
-    tech: ['Product Strategy', 'Marketplace Design', 'Unit Economics'],
-    summary: [
-      'Managed B2B supply-chain marketplace for home-décor manufacturing, as founding technical lead.',
-      'Planned modules for supplier discovery, demand aggregation, quality inspection, logistics and escrow payments.',
-      'Pitch deck and unit-economics model.',
-    ],
-    metrics: 'Pitch deck · unit-economics model',
-    resumeBullet:
-      'Defined product and technical strategy for a managed B2B supply-chain marketplace as founding technical lead.',
-    links: [],
-  },
 ]
 
 export const allCategories = [

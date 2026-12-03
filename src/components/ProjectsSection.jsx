@@ -4,6 +4,13 @@ import { allCategories, projects } from '../data/projects'
 import ProjectDetailModal from './ProjectDetailModal'
 import StatusPill from './StatusPill'
 
+const statusFilters = [
+  { id: 'all', label: 'Any status' },
+  { id: 'progress', label: 'In progress' },
+  { id: 'completed', label: 'Completed' },
+  { id: 'prototype', label: 'Prototype' },
+]
+
 const isTypingTarget = (el) =>
   el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
 
@@ -43,6 +50,7 @@ function ProjectCard({ project, onOpen }) {
 export default function ProjectsSection() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
+  const [status, setStatus] = useState('all')
   const [openId, setOpenId] = useState(null)
   const searchRef = useRef(null)
   const modalOpen = useRef(false)
@@ -68,14 +76,21 @@ export default function ProjectsSection() {
     return c
   }, [])
 
+  const statusCounts = useMemo(() => {
+    const c = { all: projects.length }
+    projects.forEach((p) => (c[p.status] = (c[p.status] || 0) + 1))
+    return c
+  }, [])
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return projects.filter((p) => {
       if (category !== 'All' && !p.categories.includes(category)) return false
+      if (status !== 'all' && p.status !== status) return false
       if (!q) return true
       return [p.title, p.statusLabel, ...p.tech, ...p.summary, ...p.categories].join(' ').toLowerCase().includes(q)
     })
-  }, [query, category])
+  }, [query, category, status])
 
   // Prev/next walk the visible list; a project opened from "Related" that the
   // current filter hides falls back to walking the full list.
@@ -97,7 +112,7 @@ export default function ProjectsSection() {
               Projects
             </h2>
             <p className="mt-3 text-ink-soft">
-              {projects.length} projects · status labels show what is finished, live, in progress, prototyped or still a concept.
+              {projects.length} projects · status labels show what is finished, live, in progress or prototyped.
             </p>
           </div>
           <label className="px-input flex w-full items-center gap-2 px-4 py-2 sm:w-72">
@@ -132,10 +147,27 @@ export default function ProjectsSection() {
           ))}
         </div>
 
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+          {statusFilters.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="px-chip"
+              aria-pressed={status === s.id}
+              onClick={() => setStatus(s.id)}
+            >
+              {s.id !== 'all' && <span className={`status-${s.id} mr-1 inline-block h-2 w-2 rounded-full`} />}
+              {s.label} <span className="text-muted">{statusCounts[s.id] || 0}</span>
+            </button>
+          ))}
+        </div>
+
         {filtered.length === 0 ? (
           <div className="px-card mt-8 p-8 text-center">
             <p className="font-bold text-ink">
-              No projects match “{query.trim()}”{category !== 'All' && ` in ${category}`}.
+              No projects match{query.trim() && ` “${query.trim()}”`}
+              {category !== 'All' && ` in ${category}`}
+              {status !== 'all' && ` with status ${statusFilters.find((f) => f.id === status).label.toLowerCase()}`}.
             </p>
             <button
               type="button"
@@ -143,6 +175,7 @@ export default function ProjectsSection() {
               onClick={() => {
                 setQuery('')
                 setCategory('All')
+                setStatus('all')
               }}
             >
               Show all {projects.length}
