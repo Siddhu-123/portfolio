@@ -1,52 +1,51 @@
-import { useEffect, useState } from 'react'
-import Navbar from './components/Navbar'
+import { useState } from 'react'
+import SiteHeader from './shared/SiteHeader'
+import SiteFooter from './shared/SiteFooter'
 import Hero from './components/Hero'
 import ProjectsSection from './components/ProjectsSection'
 import CourseworkSection from './components/CourseworkSection'
 import SkillsSection from './components/SkillsSection'
 import ExperienceSection from './components/ExperienceSection'
 import PositioningSection from './components/PositioningSection'
-import Footer from './components/Footer'
+import { photosUrl } from './data/photos'
 
-// Same key and rule as the inline script in index.html, so the first paint and React agree.
-const THEME_KEY = 'theme'
+const links = [
+  { href: '#skills', label: 'Skills' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#focus', label: 'Focus' },
+  { href: '#coursework', label: 'Coursework' },
+]
 
-const initialDark = () => {
-  try {
-    localStorage.removeItem('theme-dark') // legacy duplicate key
-    const stored = localStorage.getItem(THEME_KEY)
-    if (stored === 'dark' || stored === 'light') return stored === 'dark'
-  } catch {
-    /* storage unavailable */
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-}
+const elsewhere = [
+  { label: 'GitHub', url: 'https://github.com/Siddhu-123' },
+  {
+    label: 'Secret Password Generator',
+    url: 'https://chromewebstore.google.com/detail/secret-password-generator/mfgnlfigpdcgfmndaljciagcgjiicnal',
+  },
+  { label: 'Behance', url: 'https://www.behance.net/gallery/184968613/my-UIUX-portfolio' },
+]
 
 function App() {
-  const [dark, setDark] = useState(initialDark)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark-theme', dark)
-    try {
-      localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
-    } catch {
-      /* storage unavailable */
-    }
-  }, [dark])
+  // shared by the opening strip and the project list
+  const [status, setStatus] = useState('all')
+  const [openId, setOpenId] = useState(null)
 
   return (
-    <div className="min-h-screen font-sans antialiased">
-      <Navbar dark={dark} onToggleTheme={() => setDark((d) => !d)} />
-      <main>
-        <Hero />
-        <ProjectsSection />
-        <CourseworkSection />
+    <>
+      <SiteHeader photosUrl={photosUrl} links={links} skipTo={{ href: '#projects', label: 'Skip to projects' }} />
+      <main id="top">
+        <Hero onStatus={setStatus} onOpen={setOpenId} />
         <SkillsSection />
+        <ProjectsSection status={status} setStatus={setStatus} openId={openId} setOpenId={setOpenId} />
         <ExperienceSection />
         <PositioningSection />
+        <CourseworkSection />
       </main>
-      <Footer />
-    </div>
+      <SiteFooter links={elsewhere}>
+        <br />Disclaimer: AI tools were used for assistance with code completion and automation only.
+      </SiteFooter>
+    </>
   )
 }
 

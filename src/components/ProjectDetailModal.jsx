@@ -1,11 +1,18 @@
 import { useEffect, useRef } from 'react'
-import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react'
 import { projects } from '../data/projects'
+import Arrow from '../shared/Arrow'
 import StatusPill from './StatusPill'
 
 const asset = (p) => `${import.meta.env.BASE_URL}${p}`
 const FOCUSABLE = 'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const Row = ({ label, children }) => (
+  <div className="row g4">
+    <dt className="soft">{label}</dt>
+    <dd>{children}</dd>
+  </div>
+)
 
 export default function ProjectDetailModal({ project, onSelect, onClose, onPrev, onNext }) {
   const handlers = useRef({ onClose, onPrev, onNext })
@@ -69,10 +76,10 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
       poster={asset(project.media.poster)}
       aria-label={`Walkthrough of ${project.title}`}
       autoPlay={!reducedMotion()}
+      controls={reducedMotion()}
       muted
       loop
       playsInline
-      className="block aspect-video w-full object-cover object-top"
     />
   ) : project.media?.poster ? (
     <img
@@ -80,38 +87,31 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
       src={asset(project.media.poster)}
       alt={`Preview of ${project.title}`}
       loading="lazy"
-      className="block aspect-video w-full object-cover object-top"
     />
   ) : null
   const preview = visual && (
-    <figure className="space-y-2">
-      {href ? (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open ${project.title}`}
-          className="block overflow-hidden rounded-xl border border-line bg-surface-3 transition hover:opacity-90"
-        >
-          {visual}
-        </a>
-      ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface-3">{visual}</div>
-      )}
-      <figcaption className="flex items-center justify-between gap-2 text-[11px] font-bold text-muted">
-        <span>{hasVideo ? '10 s walkthrough' : 'Screenshot'}</span>
+    <figure className="sheet-media g4">
+      <figcaption>
+        <span className="soft">{hasVideo ? '10 s walkthrough' : 'Screenshot'}</span>
         {href && (
-          <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent">
-            {project.liveUrl ? 'Open live app' : 'View on GitHub'} <ExternalLink size={11} />
+          <a href={href} target="_blank" rel="noreferrer" className="go">
+            {project.liveUrl ? 'Open live app' : 'View on GitHub'} <Arrow dir="out" />
           </a>
         )}
       </figcaption>
+      {href && !(hasVideo && reducedMotion()) ? (
+        <a href={href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title}`} className="shot">
+          {visual}
+        </a>
+      ) : (
+        <div className="shot">{visual}</div>
+      )}
     </figure>
   )
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-6"
+      className="sheet-back"
       onPointerDown={(e) => {
         pressStartedOnBackdrop.current = e.target === e.currentTarget
       }}
@@ -121,106 +121,70 @@ export default function ProjectDetailModal({ project, onSelect, onClose, onPrev,
         if (e.target === e.currentTarget && pressStartedOnBackdrop.current) onClose()
       }}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-title"
-        className="px-card slide-in flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden !shadow-[var(--shadow-accent)]"
-        style={{ animationDuration: '0.4s' }}
-      >
-        <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="project-title" className="sheet">
+        <div className="sheet-bar">
           <StatusPill project={project} />
-          <div className="flex gap-2">
-            <button type="button" onClick={onPrev} aria-label="Previous project" className="px-btn !p-1.5">
-              <ChevronLeft size={16} />
+          <div>
+            <button type="button" onClick={onPrev} aria-label="Previous project" className="icon-btn">
+              <Arrow dir="left" />
             </button>
-            <button type="button" onClick={onNext} aria-label="Next project" className="px-btn !p-1.5">
-              <ChevronRight size={16} />
+            <button type="button" onClick={onNext} aria-label="Next project" className="icon-btn">
+              <Arrow dir="right" />
             </button>
-            <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="px-btn !p-1.5">
-              <X size={16} />
+            <button ref={closeRef} type="button" onClick={onClose} className="btn">
+              Close
             </button>
           </div>
         </div>
 
-        <div ref={bodyRef} className="space-y-5 overflow-y-auto p-5 sm:p-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">{project.categories.join(' · ')}</p>
-            <h2 id="project-title" className="mt-1 font-display text-3xl leading-tight text-ink sm:text-4xl">
-              {project.title}
-            </h2>
-          </div>
+        <div ref={bodyRef} className="sheet-body">
+          <h2 id="project-title" className="wide">{project.title}</h2>
+          {preview}
 
-          <div className={preview ? 'grid gap-5 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-start' : ''}>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">What I built</p>
-              <ul className="mt-2 space-y-2">
+          <dl className="rows">
+            <Row label="What I built">
+              <ul>
                 {project.summary.map((s) => (
-                  <li key={s} className="flex gap-2 text-sm leading-relaxed text-ink-soft">
-                    <span className="text-hot">★</span>
-                    <span>{s}</span>
-                  </li>
+                  <li key={s}>{s}</li>
                 ))}
               </ul>
-            </div>
-            {preview}
-          </div>
-
-          <div className="rounded-2xl border border-line bg-surface-3 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">Results</p>
-            <p className="mt-1 font-mono text-sm text-ink">{project.metrics}</p>
-          </div>
-
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">Key technologies</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {project.tech.map((t) => (
-                <span key={t} className="px-pill">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {project.learned?.length > 0 && (
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">What I learned</p>
-              <ul className="mt-2 space-y-2">
-                {project.learned.map((item) => (
-                  <li key={item} className="flex gap-2 text-sm leading-relaxed text-ink-soft">
-                    <span className="text-accent">→</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <p className="text-sm italic text-ink-soft">{project.resumeBullet}</p>
-
-          {project.links.length > 0 && (
-            <div className="flex flex-wrap gap-3">
-              {project.links.map((l) => (
-                <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="px-btn text-sm">
-                  {l.label} <ExternalLink size={14} />
-                </a>
-              ))}
-            </div>
-          )}
-
-          {related.length > 0 && (
-            <div className="border-t border-line pt-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">Related</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+            </Row>
+            <Row label="Results">
+              <p className="big">{project.metrics}</p>
+            </Row>
+            <Row label="Key technologies">{project.tech.join(', ')}</Row>
+            {project.learned?.length > 0 && (
+              <Row label="What I learned">
+                <ul>
+                  {project.learned.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </Row>
+            )}
+            <Row label="In one line">{project.resumeBullet}</Row>
+            <Row label="Area">{project.categories.join(', ')}</Row>
+            {project.links.length > 0 && (
+              <Row label="Links">
+                <div className="sheet-links">
+                  {project.links.map((l) => (
+                    <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="btn">
+                      {l.label} <Arrow dir="out" />
+                    </a>
+                  ))}
+                </div>
+              </Row>
+            )}
+            {related.length > 0 && (
+              <Row label="Related">
                 {related.map((r) => (
-                  <button key={r.id} type="button" onClick={() => onSelect(r.id)} className="px-chip text-left">
-                    {r.title}
+                  <button key={r.id} type="button" onClick={() => onSelect(r.id)} className="related">
+                    {r.title} <Arrow dir="right" />
                   </button>
                 ))}
-              </div>
-            </div>
-          )}
+              </Row>
+            )}
+          </dl>
         </div>
       </div>
     </div>

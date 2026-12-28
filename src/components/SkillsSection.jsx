@@ -1,32 +1,25 @@
 import { skills } from '../data/dossier'
-import SectionHeading from './SectionHeading'
+import Arrow from '../shared/Arrow'
+import Head from '../shared/Head'
 
+// One row per area, everything visible at once.
+// The skills used most (accent) lead each row in large type; the rest follow, quieter.
 export default function SkillsSection() {
   return (
-    <section id="skills" className="scroll-mt-20">
-      <div className="mx-auto max-w-6xl px-4 py-16">
-        <SectionHeading title="Skills" subtitle="Highlighted items are the ones I use most." />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section id="skills" className="field sky">
+      <div className="wrap">
+        <Head title="Skills" note="Large type marks what I use most; the rest I have worked with.">
+          <a className="go" href="#projects">Skip to Projects <Arrow /></a>
+        </Head>
+        <dl className="rows">
           {skills.map((s) => (
-            <div key={s.domain} className="px-card px-card-hover p-4">
-              <h3 className="font-display text-xl text-ink">{s.domain}</h3>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {s.items.map((it) => (
-                  <span
-                    key={it}
-                    className={`rounded-full border px-2 py-0.5 text-xs font-bold ${
-                      s.accent.includes(it)
-                        ? 'border-line bg-surface-2 text-ink'
-                        : 'border-transparent bg-surface-3 text-ink-soft'
-                    }`}
-                  >
-                    {it}
-                  </span>
-                ))}
-              </div>
+            <div key={s.domain} className="row g4">
+              <dt>{s.domain}</dt>
+              <dd className="big t2">{s.accent.join(', ')}</dd>
+              <dd className="soft small">{s.items.filter((it) => !s.accent.includes(it)).join(', ')}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   )

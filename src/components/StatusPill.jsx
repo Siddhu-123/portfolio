@@ -1,3 +1,10 @@
+import { colorOf } from '../data/status'
+
 export default function StatusPill({ project }) {
-  return <span className={`px-pill status-${project.status}`}>{project.statusLabel}</span>
+  return (
+    <span className="status">
+      <i className="dot" style={{ '--c': colorOf(project) }} />
+      {project.statusLabel}
+    </span>
+  )
 }

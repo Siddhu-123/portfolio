@@ -1,68 +1,52 @@
-import { ArrowDown, ExternalLink, FolderGit2 } from 'lucide-react'
+import Arrow from '../shared/Arrow'
+import { FitTitle } from '../shared/Head'
+import Strip from '../shared/Strip'
 import { projects } from '../data/projects'
+import { hasStatus, statuses } from '../data/status'
 
-const count = (status) => projects.filter((p) => p.status === status).length
-const liveCount = projects.filter((p) => p.liveUrl).length
+const LINES = ['Applied AI, vision', '& macOS tools']
 
-const stats = [
-  { value: projects.length, label: 'projects' },
-  { value: count('completed'), label: 'completed' },
-  { value: count('progress') + count('prototype'), label: 'in progress / prototype' },
-  { value: liveCount, label: 'live / published' },
-]
+// three screenshots per column
+const SHOTS = {
+  live: ['divvzen', 'detpass', 'recipe-posters'],
+  completed: ['nft-marketplace', 'rlhf-ppo-dpo', 'whatsapp-viewer'],
+  progress: ['glasses-clipon', 'techtopia', 'sa-water'],
+  prototype: ['lightroom-web', 'pixelanimate', 'roots-archive'],
+}
 
-export default function Hero() {
+export default function Hero({ onStatus, onOpen }) {
+  const columns = statuses.map((s) => ({
+    label: s.label,
+    count: projects.filter((p) => hasStatus(p, s.id)).length,
+    color: s.color,
+    href: '#projects',
+    onClick: () => onStatus(s.id),
+    slices: SHOTS[s.id].map((id) => {
+      const p = projects.find((q) => q.id === id)
+      const name = p.title.split(':')[0]
+      return { key: id, src: `${import.meta.env.BASE_URL}${p.media.poster}`, label: `Open project: ${name}`, caption: name, onOpen: () => onOpen(id) }
+    }),
+  }))
+
   return (
-    <section id="top" className="relative overflow-hidden">
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pt-20">
-        <div className="slide-in">
-          <span className="px-pill">
-            <span className="h-2 w-2 rounded-full bg-[#1fbf6a]" /> Open to applied AI / ML roles · Adelaide, AU
-          </span>
-
-          <h1 className="mt-6 leading-none">
-            <span className="block font-display text-2xl text-ink-soft sm:text-3xl">hi, I&apos;m</span>
-            <span
-              className="wordmark mt-2 text-[3.4rem] sm:text-8xl lg:text-9xl"
-              data-text="Siddhartha"
-            >
-              Siddhartha
-            </span>
-            <span className="sr-only">B S Siddhartha</span>
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            B S Siddhartha. I build applied AI, computer-vision and macOS tools, from an
-            on-device MLX screen agent to a self-balancing robot and a published Chrome
-            extension.
+    <section className="hero">
+      <div className="wrap">
+        <FitTitle name="B S Siddhartha" lines={LINES} />
+        <div className="lede g4">
+          <p>
+            <b>B S Siddhartha</b>
+            <br />
+            Open to applied AI / ML roles, Adelaide
           </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#projects" className="px-btn px-btn-solid">
-              See projects <ArrowDown size={16} />
-            </a>
-            <a href="https://github.com/Siddhu-123" target="_blank" rel="noreferrer" className="px-btn">
-              <FolderGit2 size={16} /> GitHub
-            </a>
-            <a
-              href="https://chromewebstore.google.com/detail/secret-password-generator/mfgnlfigpdcgfmndaljciagcgjiicnal"
-              target="_blank"
-              rel="noreferrer"
-              className="px-btn"
-            >
-              <ExternalLink size={16} /> Chrome extension
-            </a>
-          </div>
+          <p>
+            I build applied AI, computer-vision and macOS tools, from an on-device MLX screen agent to a
+            self-balancing robot and a published Chrome extension.
+          </p>
+          <a href="#projects" className="btn solid">
+            See the projects <Arrow />
+          </a>
         </div>
-
-        <dl className="slide-in mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4" style={{ animationDelay: '0.15s' }}>
-          {stats.map((s) => (
-            <div key={s.label} className="px-card px-card-hover p-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-muted">{s.label}</dt>
-              <dd className="font-display text-4xl text-ink">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Strip columns={columns} stack />
       </div>
     </section>
   )

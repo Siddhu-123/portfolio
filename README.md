@@ -17,7 +17,6 @@ Built for recruiters and collaborators: 23 projects, coursework, 15 skill domain
 <p>
   <img src="https://img.shields.io/badge/React-20232A?logo=react&amp;logoColor=61DAFB" alt="React" />
   <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&amp;logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&amp;logoColor=black" alt="JavaScript" />
   <img src="https://img.shields.io/badge/GitHub_Pages-22272E?logo=githubpages&amp;logoColor=white" alt="GitHub Pages" />
   <img src="https://img.shields.io/badge/status-active-brightgreen" alt="Status: active" />
@@ -26,11 +25,11 @@ Built for recruiters and collaborators: 23 projects, coursework, 15 skill domain
 
 </div>
 
-<p align="center"><img src="docs/screenshots/portfolio.png" alt="Portfolio site landing page" width="900" /></p>
+<p align="center"><img src="docs/screenshots/portfolio-2026-12.jpg" alt="Portfolio site landing page" width="900" /></p>
 
 ## Highlights
 
-- **Data-driven single page.** Project cards and hero statistics are derived from `src/data/projects.js`; category counts are computed at render time rather than hard-coded.
+- **Data-driven single page.** Project tiles and the opening status columns are derived from `src/data/projects.js`; category counts are computed at render time rather than hard-coded.
 - **Keyboard-friendly browsing.** Search spans titles, tech, summaries and statuses, `/` focuses the search box, and the detail dialog supports arrow keys, Escape and a focus trap.
 - **Local walkthroughs.** Detail dialogs include related projects and local video walkthroughs served from `public/media/`.
 - **First-paint-safe theming.** The day/night theme is persisted in `localStorage` and bootstrapped by an inline script to avoid a flash on first paint.
@@ -38,21 +37,22 @@ Built for recruiters and collaborators: 23 projects, coursework, 15 skill domain
 
 ## Features
 
-- Project cards generated from `src/data/projects.js`, with derived category counts and status labels.
+- Project tiles generated from `src/data/projects.js`, with derived category counts and status labels.
 - Search across titles, tech, summaries and statuses; press `/` to focus the search box.
 - Detail dialog with keyboard navigation (arrow keys, Escape, focus trap), related projects and local video walkthroughs.
 - Coursework, skills, experience and focus-profile sections rendered from `src/data/dossier.js`.
-- Hero statistics computed from the data: total projects, completed, in progress/prototype and live/published.
+- Opening screen sorts the projects by status (Live, Completed, In progress, Prototype); each column filters the project list.
 - Day/night theme persisted in `localStorage`, with an inline script to avoid a flash on first paint.
-- Pixo-inspired styling: hard shadows, stroked wordmark and responsive cards.
+- Design system: four colours, one typeface and a 4-column grid, in `src/shared/`.
+- One header button to the separate photography site (`photosUrl` in `src/data/photos.js`).
 
 ## How it works
 
 ```mermaid
 flowchart LR
   A["projects.js and dossier.js"] --> B["App.jsx and theme state"]
-  B --> C["Hero statistics"]
-  B --> D["Project cards and category filters"]
+  B --> C["Opening screen by status"]
+  B --> D["Project tiles and filters"]
   D --> E["Search and detail dialog"]
   E --> F["Local video walkthroughs"]
   B --> G["Coursework, skills and experience sections"]
@@ -60,13 +60,13 @@ flowchart LR
   I["GitHub Pages workflow"] --> J["Published dist directory"]
 ```
 
-`App.jsx` owns theme state and lays out the page sections. `ProjectsSection` renders cards from `src/data/projects.js`, derives category counts and drives the searchable detail dialog. `src/data/dossier.js` supplies coursework, the 15 skill domains, experience and the 6 focus profiles. The theme key is read before first paint by an inline script in `index.html`. Pushing to `main` builds with Vite and publishes `dist/` through GitHub Pages.
+`App.jsx` lays out the page sections and holds the selected status and open project; `src/shared/SiteHeader.jsx` owns the theme. `ProjectsSection` renders tiles from `src/data/projects.js`, derives category counts and drives the searchable detail dialog. `src/data/dossier.js` supplies coursework, the 15 skill domains, experience and the 6 focus profiles. The theme key is read before first paint by an inline script in `index.html`. Pushing to `main` builds with Vite and publishes `dist/` through GitHub Pages.
 
 ## Progress
 
 | Area / Feature | Status | Notes |
 |---|---|---|
-| Project catalogue and category filters | ✅ Done | 25 entries in `src/data/projects.js`; counts derived at render time |
+| Project catalogue and category filters | ✅ Done | 23 entries in `src/data/projects.js`; counts derived at render time |
 | Search and detail dialog | ✅ Done | Includes prev/next navigation and related projects |
 | Coursework, skills, experience and focus sections | ✅ Done | Data lives in `src/data/dossier.js` |
 | Theme toggle and first-paint handling | ✅ Done | `theme` key in `localStorage`, falls back to system preference |
@@ -91,13 +91,14 @@ Prerequisites: Node.js 24 (as used by the Pages workflow) and pnpm 11 (`packageM
 portfolio/
 ├── index.html            # App shell, fonts and theme bootstrap
 ├── vite.config.js        # React plugin and /portfolio/ base path
-├── tailwind.config.js    # Theme colours and font families
 ├── src/
-│   ├── App.jsx           # Theme state and page section layout
+│   ├── App.jsx           # Page section layout, status filter and open project
 │   ├── main.jsx          # React root entry point
 │   ├── components/       # Hero, projects, skills and other sections
-│   └── data/             # Project and dossier content
+│   ├── data/             # Project and dossier content
+│   └── shared/           # Design system, header and footer
 ├── public/media/         # Local posters and walkthrough videos
+├── public/photos/        # Built photo site, generated from the separate sid_photos project
 └── .github/workflows/    # GitHub Pages build and deploy job
 ```
 
@@ -108,6 +109,7 @@ portfolio/
 - `base: '/portfolio/'` in `vite.config.js` makes assets resolve under `https://<user>.github.io/portfolio/`. If the repository is renamed, update this value and `homepage` in `package.json`.
 - Pushing to `main` builds with Vite and publishes `dist/` through GitHub Pages. Pages must be set to Source: GitHub Actions.
 - `src/data/projects.js` holds the 23 projects with categories, status, metrics, resume bullets and public links; category lists and counts are derived from it.
+- `public/photos/` is the photography site, served at `/portfolio/photos/`. It is generated: run `pnpm build:portfolio` in `sid_photos`, never edit it by hand. In dev it opens at `/portfolio/photos/index.html`.
 - `src/data/dossier.js` holds coursework, the 15 skill domains, experience and the 6 focus profiles.
 - Private `file://` evidence paths from the LaTeX dossier are deliberately omitted; only public URLs are kept (live app, GitHub, Chrome Store, Behance).
 - Status labels are written to keep claims accurate: patent-style draft (not granted), SA Water research-only and no clinical deployment claims.
@@ -118,8 +120,8 @@ portfolio/
 | Layer | Technology |
 |---|---|
 | UI | React 19 and React DOM 19 with Vite 8 and `@vitejs/plugin-react` |
-| Styling | Tailwind CSS 4 with PostCSS and a custom colour/font theme |
-| Icons and fonts | lucide-react; Google Fonts (Nunito, ZCOOL QingKe HuangYou, JetBrains Mono) |
+| Styling | Plain CSS: `src/shared/system.css` and `src/index.css` |
+| Fonts | Archivo (variable) from Google Fonts |
 | Language and tooling | Plain JavaScript (ES modules); pnpm for package management |
 
 ## License
